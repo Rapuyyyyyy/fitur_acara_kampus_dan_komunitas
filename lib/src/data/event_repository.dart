@@ -7,5 +7,7 @@ abstract class EventRepository {
     String schedule = 'Semua',
     String eventType = 'Semua',
     String location = 'Semua',
+    String university = 'Semua',
+    EventFeed? feed,
   });
 }

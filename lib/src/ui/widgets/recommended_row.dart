@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../kampus_dan_acara.dart'; // EventItem, EventFeed
-import '../../bloc/event_list_bloc.dart';
-import '../../bloc/event_list_state.dart';
+import '../../../kampus_dan_acara.dart';
 import '../pages/event_detail/event_detail_page.dart';
 import 'event_card.dart';
 

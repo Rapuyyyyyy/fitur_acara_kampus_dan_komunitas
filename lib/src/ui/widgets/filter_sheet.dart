@@ -6,6 +6,7 @@ class FilterSheet extends StatefulWidget {
   final String initialSchedule;
   final String initialEventType;
   final String initialLocation;
+  final String initialUniversity;
 
   const FilterSheet({
     super.key,
@@ -13,6 +14,7 @@ class FilterSheet extends StatefulWidget {
     required this.initialSchedule,
     required this.initialEventType,
     required this.initialLocation,
+    this.initialUniversity = 'Semua',
   });
 
   @override
@@ -24,172 +26,328 @@ class _FilterSheetState extends State<FilterSheet> {
   late String _schedule;
   late String _eventType;
   late String _location;
+  late String _university;
 
-  // === Opsi final (sinkron dengan repository & tag) ===
   static const _categoryOpts = <String>[
-    'Semua',
-    'Akademik',
-    'Karier',
-    'Seminar',
-    'Kesenian',
-    'Teknologi',
-    'Sosial',
-    'Olahraga',
-    'Hiburan',
-    'Malam',
-    'Entrepreneurship',
+    'Event',
+    'Gratis',
+    'Berbayar',
+    'Sertifikat',
   ];
 
   static const _scheduleOpts = <String>[
-    'Semua',
-    'Hari ini',
-    'Minggu ini',
-    'Bulan ini',
-    'Bulan depan',
+    'Acara Minggu Ini',
+    'Bulan Ini',
+    'Bulan Depan',
   ];
 
-  // (optional) jenis acara generik — saat ini tidak dipakai di repo, tapi aman disimpan
   static const _eventTypeOpts = <String>[
-    'Semua',
-    'Webinar',
+    'Rekomendasi',
     'Workshop',
     'Bootcamp',
     'Pameran',
+    'Bazar',
+    'Musik',
     'Kompetisi',
     'Job Fair',
-    'Bazar',
-    'Music',
+    'Food Fest',
+    'Acara Gratis',
   ];
 
-  static const _locationOpts = <String>[
-    'Semua',
-    'DKI Jakarta',
-    'Kota Bekasi',
+  static const _locationCityOpts = <String>[
     'Kab. Tangerang',
+    'Kota Bekasi',
+    'DKI Jakarta',
     'Jawa Barat',
     'Jawa Tengah',
+  ];
+
+  static const _universityOpts = <String>[
+    'Universitas Budi Luhur',
+    'Gunadarma',
+    'UNSIKA',
+    'UPI',
+    'Telkom University',
   ];
 
   @override
   void initState() {
     super.initState();
-    _category = _categoryOpts.contains(widget.initialCategory)
-        ? widget.initialCategory
-        : 'Semua';
-    _schedule = _scheduleOpts.contains(widget.initialSchedule)
-        ? widget.initialSchedule
-        : 'Semua';
-    _eventType = _eventTypeOpts.contains(widget.initialEventType)
-        ? widget.initialEventType
-        : 'Semua';
-    _location = _locationOpts.contains(widget.initialLocation)
-        ? widget.initialLocation
-        : 'Semua';
+    _category = widget.initialCategory;
+    _schedule = widget.initialSchedule;
+    _eventType = widget.initialEventType;
+    _location = widget.initialLocation;
+    _university = widget.initialUniversity;
+
+    // Default 'Event' if nothing was selected
+    if (_category == 'Semua' || _category.isEmpty) {
+      _category = 'Event';
+    }
+  }
+
+  void _popWithResult() {
+    Navigator.pop(
+      context,
+      FilterResult(
+        category: _category,
+        schedule: _schedule,
+        eventType: _eventType,
+        location: _location,
+        university: _university,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final title = Text(
-      'Filter',
-      style: Theme.of(context)
-          .textTheme
-          .titleLarge
-          ?.copyWith(fontWeight: FontWeight.w800),
-    );
-
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Top drag indicator
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD1D5DB),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Title "Filter" and Close "X" button
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(child: Center(child: title)),
+                  const Text(
+                    'Filter',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF1E293B),
+                    ),
+                  ),
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                    onPressed: _popWithResult,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 24,
+                      color: Color(0xFF1E293B),
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 18),
 
-              // Kategori
-              _Section(
-                title: 'Kategori',
-                child: _ChipGroup(
-                  options: _categoryOpts,
-                  value: _category,
-                  onChanged: (v) => setState(() => _category = v),
+              // 1. Kategori
+              const Text(
+                'Kategori',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF1E293B),
                 ),
               ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _categoryOpts.map((opt) {
+                  final isSelected = _category == opt;
+                  return _FilterChipWidget(
+                    label: opt,
+                    isSelected: isSelected,
+                    onTap: () {
+                      setState(() {
+                        _category = isSelected ? 'Semua' : opt;
+                      });
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 20),
 
-              // Jadwal
-              _Section(
-                title: 'Jadwal',
-                child: _ChipGroup(
-                  options: _scheduleOpts,
-                  value: _schedule,
-                  onChanged: (v) => setState(() => _schedule = v),
+              // 2. Jadwal
+              const Text(
+                'Jadwal',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF1E293B),
                 ),
               ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _scheduleOpts.map((opt) {
+                  final isSelected = _schedule == opt;
+                  return _FilterChipWidget(
+                    label: opt,
+                    isSelected: isSelected,
+                    onTap: () {
+                      setState(() {
+                        _schedule = isSelected ? 'Semua' : opt;
+                      });
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 20),
 
-              // Jenis Acara
-              _Section(
-                title: 'Jenis Acara',
-                child: _ChipGroup(
-                  options: _eventTypeOpts,
-                  value: _eventType,
-                  onChanged: (v) => setState(() => _eventType = v),
+              // 3. Jenis Acara
+              const Text(
+                'Jenis Acara',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF1E293B),
                 ),
               ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _eventTypeOpts.map((opt) {
+                  final isSelected = _eventType == opt;
+                  return _FilterChipWidget(
+                    label: opt,
+                    isSelected: isSelected,
+                    onTap: () {
+                      setState(() {
+                        _eventType = isSelected ? 'Semua' : opt;
+                      });
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 20),
 
-              // Lokasi
-              _Section(
-                title: 'Lokasi',
-                subtitle: 'Provinsi, Kabupaten, Kota',
-                child: _ChipGroup(
-                  options: _locationOpts,
-                  value: _location,
-                  onChanged: (v) => setState(() => _location = v),
+              // 4. Lokasi
+              const Text(
+                'Lokasi',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF1E293B),
                 ),
               ),
+              const SizedBox(height: 10),
+              const Text(
+                'Provinsi, Kabupaten, Kota',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF1E293B),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _locationCityOpts.map((opt) {
+                  final isSelected = _location == opt;
+                  return _FilterChipWidget(
+                    label: opt,
+                    isSelected: isSelected,
+                    onTap: () {
+                      setState(() {
+                        _location = isSelected ? 'Semua' : opt;
+                      });
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 14),
 
-              const SizedBox(height: 16),
+              const Text(
+                'Universitas',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF1E293B),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _universityOpts.map((opt) {
+                  final isSelected = _university == opt;
+                  return _FilterChipWidget(
+                    label: opt,
+                    isSelected: isSelected,
+                    onTap: () {
+                      setState(() {
+                        _university = isSelected ? 'Semua' : opt;
+                      });
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 24),
+
+              // Bottom Action Buttons: Reset & Terapkan
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        side: const BorderSide(color: Color(0xFF0D62BF)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
                       onPressed: () {
                         setState(() {
-                          _category = 'Semua';
+                          _category = 'Event';
                           _schedule = 'Semua';
                           _eventType = 'Semua';
                           _location = 'Semua';
+                          _university = 'Semua';
                         });
                       },
-                      child: const Text('Reset'),
+                      child: const Text(
+                        'Reset',
+                        style: TextStyle(
+                          color: Color(0xFF0D62BF),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(
-                          context,
-                          FilterResult(
-                            category: _category,
-                            schedule: _schedule,
-                            eventType: _eventType,
-                            location: _location,
-                          ),
-                        );
-                      },
-                      child: const Text('Terapkan'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF0D62BF),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      onPressed: _popWithResult,
+                      child: const Text(
+                        'Terapkan',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -202,73 +360,41 @@ class _FilterSheetState extends State<FilterSheet> {
   }
 }
 
-class _Section extends StatelessWidget {
-  final String title;
-  final String? subtitle;
-  final Widget child;
-  const _Section({required this.title, this.subtitle, required this.child});
+class _FilterChipWidget extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Colors.black.withOpacity(.08)),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 4),
-            Text(subtitle!, style: Theme.of(context).textTheme.bodySmall),
-          ],
-          const SizedBox(height: 8),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _ChipGroup extends StatelessWidget {
-  final List<String> options;
-  final String value;
-  final ValueChanged<String> onChanged;
-  const _ChipGroup({
-    required this.options,
-    required this.value,
-    required this.onChanged,
+  const _FilterChipWidget({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final o in options)
-          ChoiceChip(
-            label: Text(o),
-            selected: value == o,
-            onSelected: (_) => onChanged(o),
-            selectedColor: scheme.primary,
-            labelStyle: TextStyle(
-              color: value == o ? scheme.onPrimary : null,
-            ),
-            shape: const StadiumBorder(),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF0D62BF) : Colors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF0D62BF) : const Color(0xFF2D3748),
+            width: 1.1,
           ),
-      ],
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            color: isSelected ? Colors.white : const Color(0xFF1E293B),
+          ),
+        ),
+      ),
     );
   }
 }

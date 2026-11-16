@@ -113,10 +113,10 @@ class _ActionCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.cardColor,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.black.withOpacity(.06)),
+          border: Border.all(color: Colors.black.withValues(alpha: .06)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(.04),
+              color: Colors.black.withValues(alpha: .04),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -126,7 +126,7 @@ class _ActionCard extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 24,
-              backgroundColor: theme.colorScheme.primary.withOpacity(.10),
+              backgroundColor: theme.colorScheme.primary.withValues(alpha: .10),
               child: DefaultTextStyle(style: const TextStyle(), child: leading),
             ),
             const SizedBox(width: 12),

@@ -4,29 +4,27 @@ import 'package:bloc/bloc.dart';
 import '../data/event_repository.dart';
 import 'event_list_event.dart';
 import 'event_list_state.dart';
-import '../data/event_models.dart';
 
 class EventListBloc extends Bloc<EventListEvent, EventListState> {
   final EventRepository repository;
 
   EventListBloc({required this.repository}) : super(const EventListState()) {
-    // start & refresh
     on<EventListStarted>(_onStarted);
     on<EventRefreshRequested>(_onRefresh);
 
-    // filters & search
     on<EventQueryChanged>(_onQueryChanged);
     on<EventCategoryChanged>(_onCategoryChanged);
     on<EventScheduleChanged>(_onScheduleChanged);
     on<EventTypeChanged>(_onEventTypeChanged);
     on<EventLocationChanged>(_onLocationChanged);
+    on<EventUniversityChanged>(_onUniversityChanged);
+    on<EventFiltersChanged>(_onFiltersChanged);
+    on<EventFiltersReset>(_onFiltersReset);
 
-    // ganti feed: kampus / komunitas
     on<EventFeedChanged>(_onFeedChanged);
   }
 
   Future<void> _fetch(Emitter<EventListState> emit) async {
-    // set status & refreshing flag
     emit(
       state.copyWith(
         status: state.status == EventListStatus.initial
@@ -38,28 +36,21 @@ class EventListBloc extends Bloc<EventListEvent, EventListState> {
     );
 
     try {
-      // panggil repository TANPA feed (karena param feed tidak ada di repo)
       final items = await repository.fetchEvents(
         query: state.query,
         category: state.category,
         schedule: state.schedule,
         eventType: state.eventType,
         location: state.location,
+        university: state.university,
+        feed: state.feed,
       );
-
-      // filter di sisi BLoC sesuai feed yang sedang dipilih
-      final filtered = items.where((e) {
-        if (state.feed == EventFeed.kampus) {
-          return e.feed == EventFeed.kampus;
-        }
-        return e.feed == EventFeed.komunitas;
-      }).toList();
 
       emit(
         state.copyWith(
           status: EventListStatus.success,
           refreshing: false,
-          items: filtered,
+          items: items,
           error: null,
         ),
       );
@@ -73,8 +64,6 @@ class EventListBloc extends Bloc<EventListEvent, EventListState> {
       );
     }
   }
-
-  // ---- handlers ----
 
   Future<void> _onStarted(
     EventListStarted event,
@@ -127,6 +116,46 @@ class EventListBloc extends Bloc<EventListEvent, EventListState> {
     Emitter<EventListState> emit,
   ) async {
     emit(state.copyWith(location: event.location));
+    await _fetch(emit);
+  }
+
+  Future<void> _onUniversityChanged(
+    EventUniversityChanged event,
+    Emitter<EventListState> emit,
+  ) async {
+    emit(state.copyWith(university: event.university));
+    await _fetch(emit);
+  }
+
+  Future<void> _onFiltersChanged(
+    EventFiltersChanged event,
+    Emitter<EventListState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        category: event.category,
+        schedule: event.schedule,
+        eventType: event.eventType,
+        location: event.location,
+        university: event.university,
+      ),
+    );
+    await _fetch(emit);
+  }
+
+  Future<void> _onFiltersReset(
+    EventFiltersReset event,
+    Emitter<EventListState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        category: 'Semua',
+        schedule: 'Semua',
+        eventType: 'Semua',
+        location: 'Semua',
+        university: 'Semua',
+      ),
+    );
     await _fetch(emit);
   }
 

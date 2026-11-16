@@ -1,4 +1,3 @@
-// part of 'event_list_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../data/event_models.dart';
 
@@ -10,6 +9,10 @@ abstract class EventListEvent extends Equatable {
 
 class EventListStarted extends EventListEvent {
   const EventListStarted();
+}
+
+class EventRefreshRequested extends EventListEvent {
+  const EventRefreshRequested();
 }
 
 class EventQueryChanged extends EventListEvent {
@@ -47,13 +50,45 @@ class EventLocationChanged extends EventListEvent {
   List<Object?> get props => [location];
 }
 
+class EventUniversityChanged extends EventListEvent {
+  final String university;
+  const EventUniversityChanged(this.university);
+  @override
+  List<Object?> get props => [university];
+}
+
+class EventFiltersChanged extends EventListEvent {
+  final String category;
+  final String schedule;
+  final String eventType;
+  final String location;
+  final String university;
+
+  const EventFiltersChanged({
+    required this.category,
+    required this.schedule,
+    required this.eventType,
+    required this.location,
+    required this.university,
+  });
+
+  @override
+  List<Object?> get props => [
+        category,
+        schedule,
+        eventType,
+        location,
+        university,
+      ];
+}
+
+class EventFiltersReset extends EventListEvent {
+  const EventFiltersReset();
+}
+
 class EventFeedChanged extends EventListEvent {
   final EventFeed feed;
   const EventFeedChanged(this.feed);
   @override
   List<Object?> get props => [feed];
-}
-
-class EventRefreshRequested extends EventListEvent {
-  const EventRefreshRequested();
 }

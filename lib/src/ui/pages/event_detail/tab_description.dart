@@ -4,65 +4,129 @@ class DescriptionTab extends StatelessWidget {
   final String description;
   final List<String> benefits;
   final List<String> additional;
-  final String? imageUrl;
+  final String? additionalNote;
 
   const DescriptionTab({
     super.key,
     required this.description,
     required this.benefits,
     required this.additional,
-    this.imageUrl,
+    this.additionalNote,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (imageUrl != null && imageUrl!.isNotEmpty) ...[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.network(imageUrl!, height: 180, fit: BoxFit.cover),
+        // 1. Deskripsi Acara
+        const Text(
+          'Deskripsi Acara',
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF1E293B),
           ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          description,
+          style: const TextStyle(
+            fontSize: 13.5,
+            color: Color(0xFF475569),
+            height: 1.5,
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        // 2. Apa yang kamu dapat?
+        if (benefits.isNotEmpty) ...[
+          const Text(
+            'Apa yang kamu dapat?',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF1E293B),
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...benefits.map((b) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.check_circle_outline_rounded,
+                      size: 18,
+                      color: Color(0xFF0D62BF),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        b,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF334155),
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )),
           const SizedBox(height: 16),
         ],
-        Text('Deskripsi Acara',
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        Text(description),
-        const SizedBox(height: 16),
-        Text('Apa yang kamu dapat?',
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        ...benefits.map((e) => _Bullet(text: e)),
-        const SizedBox(height: 16),
-        Text('Informasi Tambahan',
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        ...additional.map((e) => _Bullet(text: e)),
-      ],
-    );
-  }
-}
 
-class _Bullet extends StatelessWidget {
-  final String text;
-  const _Bullet({required this.text});
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('•  '),
-          Expanded(child: Text(text)),
+        // 3. Informasi Tambahan
+        if (additional.isNotEmpty) ...[
+          const Text(
+            'Informasi Tambahan',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF1E293B),
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...additional.map((a) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      '•  ',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Color(0xFF475569),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        a,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF475569),
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )),
+          if (additionalNote != null && additionalNote!.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              additionalNote!,
+              style: const TextStyle(
+                fontSize: 12.5,
+                color: Color(0xFF64748B),
+                height: 1.4,
+              ),
+            ),
+          ],
         ],
-      ),
+      ],
     );
   }
 }

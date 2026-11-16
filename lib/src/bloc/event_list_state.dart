@@ -5,14 +5,15 @@ enum EventListStatus { initial, loading, success, failure }
 
 class EventListState extends Equatable {
   final EventListStatus status;
-  final bool refreshing;          // untuk pull-to-refresh / ganti filter
+  final bool refreshing;
   final List<EventItem> items;
   final String query;
   final String category;
   final String schedule;
   final String eventType;
   final String location;
-  final EventFeed feed;           // kampus / komunitas
+  final String university;
+  final EventFeed feed;
   final String? error;
 
   const EventListState({
@@ -24,9 +25,20 @@ class EventListState extends Equatable {
     this.schedule = 'Semua',
     this.eventType = 'Semua',
     this.location = 'Semua',
-    this.feed = EventFeed.kampus, // default: halaman kampus
+    this.university = 'Semua',
+    this.feed = EventFeed.kampus,
     this.error,
   });
+
+  int get activeFilterCount {
+    int count = 0;
+    if (category != 'Semua' && category != 'Event') count++;
+    if (schedule != 'Semua') count++;
+    if (eventType != 'Semua') count++;
+    if (location != 'Semua') count++;
+    if (university != 'Semua') count++;
+    return count;
+  }
 
   EventListState copyWith({
     EventListStatus? status,
@@ -37,6 +49,7 @@ class EventListState extends Equatable {
     String? schedule,
     String? eventType,
     String? location,
+    String? university,
     EventFeed? feed,
     String? error,
   }) {
@@ -49,6 +62,7 @@ class EventListState extends Equatable {
       schedule: schedule ?? this.schedule,
       eventType: eventType ?? this.eventType,
       location: location ?? this.location,
+      university: university ?? this.university,
       feed: feed ?? this.feed,
       error: error ?? this.error,
     );
@@ -64,6 +78,7 @@ class EventListState extends Equatable {
         schedule,
         eventType,
         location,
+        university,
         feed,
         error,
       ];

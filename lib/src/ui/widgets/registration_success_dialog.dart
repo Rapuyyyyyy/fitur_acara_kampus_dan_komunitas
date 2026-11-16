@@ -1,68 +1,86 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 class RegistrationSuccessDialog extends StatelessWidget {
-  final DateTime when;     // tanggal & jam acara
-  final String? illustration; // optional: asset/network image
+  final String dateText;
+  final String? illustrationPath;
 
   const RegistrationSuccessDialog({
     super.key,
-    required this.when,
-    this.illustration,
+    required this.dateText,
+    this.illustrationPath,
   });
-
-  String _indoDateTime(DateTime d) {
-    final hari = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'][d.weekday];
-    final bulan = [
-      'Januari','Februari','Maret','April','Mei','Juni',
-      'Juli','Agustus','September','Oktober','November','Desember'
-    ][d.month - 1];
-    final jam = '${d.hour.toString().padLeft(2,'0')}:${d.minute.toString().padLeft(2,'0')}';
-    return 'hari $hari, ${d.day} $bulan ${d.year} Pukul $jam';
-    // kalau mau pakai intl: DateFormat("EEEE, d MMMM y 'Pukul' HH.mm", 'id_ID').format(d);
-  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: Colors.white,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // ilustrasi
-            if (illustration != null && illustration!.isNotEmpty) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: illustration!.startsWith('http')
-                    ? Image.network(illustration!, height: 120, fit: BoxFit.cover)
-                    : Image.asset(illustration!, height: 120, fit: BoxFit.cover),
+            // Illustration
+            Image.asset(
+              illustrationPath ?? 'assets/images/success_illustration.png',
+              height: 160,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => const Icon(
+                Icons.check_circle_rounded,
+                size: 80,
+                color: Color(0xFF0D62BF),
               ),
-              const SizedBox(height: 12),
-            ],
-
-            Text(
-              'Kamu Berhasil Mendaftar!',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Kamu telah mendaftar webinar di\n${_indoDateTime(when)}',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor),
             ),
             const SizedBox(height: 16),
 
+            // Heading
+            const Text(
+              'Kamu Berhasil Mendaftar!',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1E293B),
+              ),
+            ),
+            const SizedBox(height: 8),
+
+            // Subtitle
+            Text(
+              'Kamu telah mendaftar webinar di\n$dateText',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: Color(0xFF64748B),
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Button Selesai
             SizedBox(
               width: double.infinity,
-              height: 44,
+              height: 46,
               child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0D62BF),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Selesai'),
+                child: const Text(
+                  'Selesai',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
               ),
             ),
           ],
